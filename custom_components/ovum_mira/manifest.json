@@ -1,0 +1,15 @@
+{
+  "domain": "ovum_mira",
+  "name": "OVUM MIRA",
+  "after_dependencies": ["integration", "template", "utility_meter"],
+  "categories": ["climate.heat_pumps_air_conditioning"],
+  "codeowners": ["@exbachi"],
+  "config_flow": true,
+  "connectivity": ["modbus"],
+  "dependencies": ["modbus"],
+  "documentation": "https://github.com/exbachi/ovum-mira-home-assistant#readme",
+  "integration_type": "device",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/exbachi/ovum-mira-home-assistant/issues",
+  "version": "0.3.0"
+}

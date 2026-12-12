@@ -1,0 +1,42 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "OVUM MIRA verbinden",
+        "description": "Adresse der Wärmepumpe eingeben. Die Einrichtung prüft die Verbindung mit einer Leseabfrage je Modbus-Geräteadresse.",
+        "data": {
+          "host": "IP-Adresse oder Hostname",
+          "port": "Modbus-TCP-Port",
+          "migrate_yaml": "Vorhandene OVUM-Entitäten und Energiehelfer aus YAML übernehmen"
+        },
+        "data_description": {
+          "migrate_yaml": "Nur bei der Umstellung derselben Wärmepumpe auswählen. Zuerst die alten OVUM-Modbus- und Helferdefinitionen entfernen und Home Assistant neu starten."
+        }
+      }
+    },
+    "error": {
+      "invalid_host": "Gib eine IP-Adresse oder einen Hostnamen ohne URL-Schema oder Pfad ein.",
+      "cannot_read_110": "Der Warmwassersensor konnte über Modbus-Adresse 110 (HSM) nicht gelesen werden.",
+      "cannot_read_111": "Die Aufnahmeleistung konnte über Modbus-Adresse 111 (WPM 1) nicht gelesen werden.",
+      "legacy_active": "Die YAML-Sensoren sind noch geladen. Entferne den OVUM-Modbus-Block und starte Home Assistant neu."
+    },
+    "abort": {
+      "already_configured": "Diese OVUM-MIRA-Verbindung ist bereits eingerichtet."
+    }
+  },
+  "issues": {
+    "energy_storage": {
+      "title": "OVUM-Energiezähler konnten nicht gesichert werden",
+      "description": "Prüfe das Home-Assistant-Protokoll und den Speicher. Sind die alten Zähler noch in YAML definiert, kannst du sie bis zur erfolgreichen Übernahme weiterverwenden. Lade die Integration nach der Korrektur neu."
+    },
+    "energy_restore": {
+      "title": "OVUM-Zählerstände fehlen",
+      "description": "Für diese Zähler fehlt ein verlässlicher bisheriger Stand: {counters}. Prüfe das letzte Backup. Ein Periodenzähler mit fehlendem Stand startet beim nächsten regulären Periodenwechsel neu."
+    }
+  },
+  "exceptions": {
+    "legacy_active": {
+      "message": "Die YAML-Sensoren sind noch geladen. Entferne den OVUM-Modbus-Block und starte Home Assistant neu."
+    }
+  }
+}

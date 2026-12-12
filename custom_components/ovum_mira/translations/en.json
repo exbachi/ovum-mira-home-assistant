@@ -1,0 +1,42 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect OVUM MIRA",
+        "description": "Enter the address of the heat pump. Setup verifies the connection by reading one register from each Modbus unit.",
+        "data": {
+          "host": "IP address or hostname",
+          "port": "Modbus TCP port",
+          "migrate_yaml": "Migrate existing OVUM YAML entities and energy helpers"
+        },
+        "data_description": {
+          "migrate_yaml": "Select only when migrating the same heat pump. Remove the old OVUM Modbus and helper YAML definitions and restart Home Assistant first."
+        }
+      }
+    },
+    "error": {
+      "invalid_host": "Enter an IP address or hostname without a URL scheme or path.",
+      "cannot_read_110": "Could not read the hot water sensor on Modbus unit 110 (HSM).",
+      "cannot_read_111": "Could not read the electrical input power on Modbus unit 111 (WPM 1).",
+      "legacy_active": "The YAML sensors are still loaded. Remove the OVUM Modbus block and restart Home Assistant."
+    },
+    "abort": {
+      "already_configured": "This OVUM MIRA connection is already configured."
+    }
+  },
+  "issues": {
+    "energy_storage": {
+      "title": "OVUM energy counters could not be saved",
+      "description": "Check the Home Assistant logs and storage. If the previous counters are still defined in YAML, you can keep using them until migration succeeds. Reload the integration after resolving the issue."
+    },
+    "energy_restore": {
+      "title": "OVUM energy counter values are missing",
+      "description": "There is no reliable previous value for these counters: {counters}. Check the most recent backup. A period counter with a missing value starts again at the next scheduled reset."
+    }
+  },
+  "exceptions": {
+    "legacy_active": {
+      "message": "The YAML sensors are still loaded. Remove the OVUM Modbus block and restart Home Assistant."
+    }
+  }
+}
