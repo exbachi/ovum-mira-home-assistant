@@ -11,7 +11,7 @@ from homeassistant.components.sensor import (
     SensorEntity,
     SensorStateClass,
 )
-from homeassistant.const import UnitOfPower, UnitOfTemperature
+from homeassistant.const import EntityCategory, UnitOfPower, UnitOfTemperature
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity, DataUpdateCoordinator
@@ -93,6 +93,8 @@ class OvumSensor(CoordinatorEntity[OvumCoordinator], SensorEntity):
         self._attr_unique_id = sensor_unique_id(entry, self._key)
         self._attr_name = register.name
         self._attr_device_info = ovum_device_info(entry)
+        if register.diagnostic:
+            self._attr_entity_category = EntityCategory.DIAGNOSTIC
         if register.device_class == "temperature":
             self._attr_device_class = SensorDeviceClass.TEMPERATURE
             self._attr_native_unit_of_measurement = UnitOfTemperature.CELSIUS

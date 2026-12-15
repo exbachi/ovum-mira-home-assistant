@@ -7,11 +7,11 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_HOST, CONF_PORT, Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryError
+from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
-from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity import entity_sources
 
-from .registers import HSM, REGISTERS, WPM, configure_unit
+from .registers import HSM, REGISTERS, WPM, configure_unit, read_device_text
 
 DOMAIN = "ovum_mira"
 CONF_MIGRATE = "migrate_yaml"
@@ -38,14 +38,50 @@ def sensor_unique_id(entry: OvumConfigEntry, legacy_id: str) -> str:
     return f"{entry.entry_id}_{legacy_id}"
 
 
-def ovum_device_info(entry: OvumConfigEntry) -> DeviceInfo:
+def ovum_device_info(entry: OvumConfigEntry) -> dr.DeviceInfo:
     """Describe the device shared by Modbus and derived sensors."""
-    return DeviceInfo(
+    return dr.DeviceInfo(
         identifiers={(DOMAIN, entry.entry_id)},
         name="OVUM MIRA",
         manufacturer="OVUM",
         model="MIRA",
     )
+
+
+async def async_update_device_info(hass: HomeAssistant, entry: OvumConfigEntry) -> None:
+    """Read the optional identity registers once per config-entry load."""
+    registry = dr.async_get(hass)
+    parent = registry.async_get_or_create_from_info(
+        config_entry_id=entry.entry_id, device_info=ovum_device_info(entry)
+    )
+    for unit_id in (HSM, WPM):
+        unit = entry.runtime_data[unit_id]
+        # SYS_TYPE, SYS_SNRKEY and software version use null-padded ASCII words.
+        model_id = await read_device_text(unit, 56000, 10)
+        serial_number = await read_device_text(unit, 56010, 10)
+        sw_version = await read_device_text(unit, 20, 4)
+        if not (model_id or serial_number or sw_version):
+            continue
+
+        if unit_id == HSM:
+            info = ovum_device_info(entry)
+        else:
+            info = dr.DeviceInfo(
+                identifiers={(DOMAIN, f"{entry.entry_id}_wpm")},
+                name="OVUM MIRA WPM",
+                manufacturer="OVUM",
+                model="WPM",
+                via_device_id=parent.id,
+            )
+        if model_id is not None:
+            info.model_id = model_id
+        if serial_number is not None:
+            info.serial_number = serial_number
+        if sw_version is not None:
+            info.sw_version = sw_version
+        registry.async_get_or_create_from_info(
+            config_entry_id=entry.entry_id, device_info=info
+        )
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: OvumConfigEntry) -> bool:
@@ -79,6 +115,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: OvumConfigEntry) -> bool
         hass.config_entries.async_update_entry(
             entry, data={**entry.data, CONF_MIGRATE: False}
         )
+    entry.async_create_background_task(
+        hass, async_update_device_info(hass, entry), "OVUM MIRA device information"
+    )
     return True
 
 

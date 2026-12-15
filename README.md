@@ -28,6 +28,12 @@ Home Assistant erzeugt die IDs neuer Entitäten anhand des in deiner Instanz ein
 
 Die Energiezähler berechnen kWh aus den Leistungswerten und speichern ihren Stand lokal. Bei einem Neustart wird der gespeicherte Stand fortgeführt. Längere Messlücken werden nicht nachträglich geschätzt. Die Zähler können daher vom geeichten Strom- oder Wärmemengenzähler abweichen.
 
+## Geräteinformationen und Diagnose
+
+Beim Laden liest die Integration die Typkennung, Seriennummer und Firmware von Regler und Wärmepumpenmodul aus, soweit die Anlage diese Daten über Modbus meldet. Informationen zum Regler erscheinen am bestehenden OVUM-MIRA-Gerät. Meldet das Wärmepumpenmodul eigene Daten, erscheint es als verbundenes Gerät **OVUM MIRA WPM**.
+
+Unter **Diagnose** stehen der numerische Statuscode, die numerische PV-Vorgabe und die beiden ausgelesenen Warmwasser-Einstellungen. Der lesbare Betriebsstatus und PV-Modus, die aktiven Soll- und Istwerte sowie die Energie- und Effizienzkennzahlen bleiben unter den regulären Sensoren.
+
 ## Bestehende YAML-Einrichtung übernehmen
 
 Die Übernahme ist für das bisherige OVUM-Paket mit den unterstützten eindeutigen IDs vorgesehen. Für eine andere YAML-Konfiguration müssen die bisherigen Entitäten und Zähler individuell zugeordnet werden.
